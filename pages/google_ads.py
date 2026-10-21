@@ -23,9 +23,7 @@ from core.charts import (
     grafico_barras_h_card,
     tabela_matriz_html
 )
-from core.taxonomia import classificar_canal_crm
 from sources.google_ads import carregar_google_ads
-from sources.funil import carregar_leads as carregar_crm
 
 aplicar_tema()
 
@@ -111,17 +109,6 @@ cpc = (custo / clk) if clk else 0
 conv = df["conversions"].sum()
 custo_conv = (custo / conv) if conv else 0
 
-# Leads do CRM atribuídos ao Google Ads. O CRM não identifica a campanha,
-# então só o filtro de período se aplica.
-filtro_campanha_ativo = bool(sel_tipo or sel_conta or sel_uf or sel_cidade or sel_campanha) or sel_status != "Todas"
-leads_crm = None
-if not filtro_campanha_ativo:
-    df_crm = carregar_crm()
-    if not df_crm.empty:
-        if isinstance(periodo, tuple) and len(periodo) == 2:
-            df_crm = df_crm[(df_crm["DataCadastro"].dt.date >= periodo[0]) & (df_crm["DataCadastro"].dt.date <= periodo[1])]
-        leads_crm = int(df_crm.apply(classificar_canal_crm, axis=1).eq("Google Ads").sum()) if not df_crm.empty else 0
-
 kpis({
     "Investimento": _br(custo, 2, "R$ "),
     "Cliques":      _br(clk),
@@ -130,15 +117,9 @@ kpis({
     "CPC médio":    _br(cpc, 2, "R$ "),
     "Conversões":   _br(conv),
     "Custo por conversão": _br(custo_conv, 2, "R$ "),
-    "Leads (CRM)":  _br(leads_crm) if leads_crm is not None else "—",
 }, ajudas={
     "Conversões": "Conversões (leads) reportadas pela plataforma Google Ads.",
     "Custo por conversão": "Investimento ÷ conversões reportadas pelo Google Ads.",
-    "Leads (CRM)": (
-        "Indisponível com filtros além do período: o CRM não identifica a campanha do Google Ads."
-        if filtro_campanha_ativo else
-        "Leads que entraram no CRM com origem Google Ads (UTM / forma de cadastro) no período."
-    ),
 })
 st.divider()
 
