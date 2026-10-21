@@ -157,3 +157,17 @@ def _extrair_cidade_uf(nome: str) -> tuple:
         return "Institucional", None
 
     return "Não identificado", None
+
+
+def classificar_canal_crm(row) -> str:
+    """Canal de marketing de um lead do CRM (UTM / forma de cadastro)."""
+    source = str(row.get("UtmSource", "")).lower()
+    forma = str(row.get("FormaCadastro", "")).lower()
+    campaign = str(row.get("UtmCampaign", "")).lower()
+    if "publya" in source or "publya" in forma or "publya" in campaign:
+        return "Publya"
+    if any(k in source or k in forma for k in ["meta", "facebook", "instagram", "ig"]):
+        return "Meta Ads"
+    if any(k in source or k in forma for k in ["google", "gads", "google-ads"]):
+        return "Google Ads"
+    return "Outros"

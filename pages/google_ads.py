@@ -23,7 +23,9 @@ from core.charts import (
     grafico_barras_h_card,
     tabela_matriz_html
 )
+from core.taxonomia import classificar_canal_crm
 from sources.google_ads import carregar_google_ads
+from sources.funil import carregar_leads as carregar_crm
 
 aplicar_tema()
 
@@ -107,12 +109,36 @@ imp = df["impressions"].sum()
 ctr = (clk / imp * 100) if imp else 0
 cpc = (custo / clk) if clk else 0
 
+# Leads do CRM atribuídos ao Google Ads (as conversões da plataforma não são
+# confiáveis). O CRM não identifica a campanha, então só o filtro de período
+# se aplica; com outros filtros ativos o CPL ficaria distorcido.
+filtro_campanha_ativo = bool(sel_tipo or sel_conta or sel_uf or sel_cidade or sel_campanha) or sel_status != "Todas"
+leads_crm = None
+if not filtro_campanha_ativo:
+    df_crm = carregar_crm()
+    if not df_crm.empty:
+        if isinstance(periodo, tuple) and len(periodo) == 2:
+            df_crm = df_crm[(df_crm["DataCadastro"].dt.date >= periodo[0]) & (df_crm["DataCadastro"].dt.date <= periodo[1])]
+        leads_crm = int(df_crm.apply(classificar_canal_crm, axis=1).eq("Google Ads").sum()) if not df_crm.empty else 0
+cpl_crm = (custo / leads_crm) if leads_crm else None
+
+_ajuda_crm = (
+    "Indisponível com filtros além do período: o CRM não identifica a campanha do Google Ads."
+    if filtro_campanha_ativo else
+    "Leads que entraram no CRM com origem Google Ads (UTM / forma de cadastro) no período. "
+    "As conversões reportadas pela plataforma não são usadas por não serem confiáveis."
+)
 kpis({
     "Investimento": _br(custo, 2, "R$ "),
     "Cliques":      _br(clk),
     "Impressões":   _br(imp),
     "CTR médio":    _br(ctr, 2) + "%",
     "CPC médio":    _br(cpc, 2, "R$ "),
+    "Leads (CRM)":  _br(leads_crm) if leads_crm is not None else "—",
+    "Custo por lead (CRM)": _br(cpl_crm, 2, "R$ ") if cpl_crm else "—",
+}, ajudas={
+    "Leads (CRM)": _ajuda_crm,
+    "Custo por lead (CRM)": "Investimento ÷ leads do CRM com origem Google Ads. " + _ajuda_crm,
 })
 st.divider()
 

@@ -24,6 +24,7 @@ from core.charts import (
     tabela_html
 )
 
+from core.taxonomia import classificar_canal_crm
 from sources.google_ads import carregar_google_ads
 from sources.meta import carregar_dados as carregar_meta
 from sources.ga4 import carregar_overview as carregar_ga4_overview
@@ -175,19 +176,6 @@ def get_delta_str(curr, prev):
 
 
 # ── Métricas do CRM (canal de marketing por lead) ────────────────────────────
-def classificar_canal_crm(row):
-    source = str(row.get("UtmSource", "")).lower()
-    forma = str(row.get("FormaCadastro", "")).lower()
-    campaign = str(row.get("UtmCampaign", "")).lower()
-    if "publya" in source or "publya" in forma or "publya" in campaign:
-        return "Publya"
-    if any(k in source or k in forma for k in ["meta", "facebook", "instagram", "ig"]):
-        return "Meta Ads"
-    if any(k in source or k in forma for k in ["google", "gads", "google-ads"]):
-        return "Google Ads"
-    return "Outros"
-
-
 def _crm_resumo(df_in: pd.DataFrame) -> dict:
     if df_in.empty:
         return {"leads": 0, "ganhas": 0, "por_canal": {}, "ciclo": None}
@@ -235,7 +223,7 @@ d2.metric("Leads CRM", _br(crm_leads_total),
           delta=get_delta_str(crm_leads_total, crm_leads_prev))
 d3.metric("Vendas Ganhas", _br(crm_ganhas),
           delta=get_delta_str(crm_ganhas, crm_ganhas_prev))
-d4.metric("CPL CRM", _br(cpl_crm, 2, "R$ ") if cpl_crm else "—",
+d4.metric("Custo por Lead (CRM)", _br(cpl_crm, 2, "R$ ") if cpl_crm else "—",
           delta=get_delta_str(cpl_crm, cpl_crm_prev) if (cpl_crm and cpl_crm_prev) else None,
           delta_color="inverse",
           help="Custo por lead do CRM: gasto total de mídia ÷ leads que entraram no funil.")
