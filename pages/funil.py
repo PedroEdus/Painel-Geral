@@ -1163,7 +1163,7 @@ with aba5:
             
     # Cria o dataframe de download contendo todas as colunas
     colunas_dl = [
-        "Codigo", "Nome", "Produto", "Cidade", "DataCadastro", "DataAlteracao",
+        "Codigo", "Nome", "Telefone", "Produto", "Cidade", "DataCadastro", "DataAlteracao",
         "FormaCadastro", "UtmCampaign", "UtmMedium", "UtmSource",
         "Etapa", "Status", "Etapa_NF", "On_Off", "Responsavel", "TempoCiclo_h",
     ]
