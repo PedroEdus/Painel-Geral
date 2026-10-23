@@ -91,7 +91,9 @@ def agregar_por_campanha(df: pd.DataFrame) -> pd.DataFrame:
     if not group_keys:
         return df
 
-    agg = df.groupby(group_keys, as_index=False)[cols_soma].sum()
+    # dropna=False: campanhas institucionais/holding não têm UF; sem isso o
+    # groupby as descartaria e o CSV ficaria abaixo da matriz
+    agg = df.groupby(group_keys, as_index=False, dropna=False)[cols_soma].sum()
 
     imp = agg["impressions"].replace(0, pd.NA)
     agg["CTR (%)"]  = (agg["clicks"] / imp * 100).round(2)
