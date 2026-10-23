@@ -7,3 +7,7 @@ plotly
 python-dotenv
 requests
 unidecode
+# Base de clientes (CSV do UAU no OneLake / Fabric)
+azure-identity
+azure-storage-file-datalake
+tzdata

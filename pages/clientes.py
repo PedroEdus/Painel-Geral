@@ -17,7 +17,7 @@ with st.spinner("Carregando dados demográficos de clientes..."):
     df = carregar_clientes()
 
 if df.empty:
-    st.info("Sem dados demográficos de clientes cadastrados ou disponíveis no BigQuery.")
+    st.info("Sem dados demográficos de clientes disponíveis na base do UAU (OneLake).")
     st.stop()
 
 # ── Filtros (Sidebar) ─────────────────────────────────────────────────────────
