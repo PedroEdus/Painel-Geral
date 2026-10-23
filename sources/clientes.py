@@ -60,7 +60,7 @@ def fix_text_values(val):
 
 def _janela_atual() -> str:
     """Último horário de atualização do CSV (Brasília) já ocorrido."""
-    hora, minuto = (int(x) for x in config("CLIENTES_HORA_ATUALIZACAO", "07:00").split(":"))
+    hora, minuto = (int(x) for x in config("CLIENTES_HORA_ATUALIZACAO", "08:30").split(":"))
     agora = datetime.now(_TZ)
     corte = agora.replace(hour=hora, minute=minuto, second=0, microsecond=0)
     if agora < corte:
